@@ -23,6 +23,7 @@ public class StringUtill {
 				else if	(ch == '\"') {ret += "\"";}
 				else if	(ch == 'n') {ret += "\n";}
 				else if	(ch == 't') {ret += "\t";}
+				else if	(ch == 's') {ret += "\s";}
 				else if	(ch == 'b') {ret += "\b";}
 				else if	(ch == 'r') {ret += "\r";}
 				else {throw new RuntimeException("forbidden escape character: " + ch);}
@@ -34,7 +35,7 @@ public class StringUtill {
 				else if(isUpper(ch) || isLower(ch) || isNumber(ch) || isMisc(ch)) 
 					ret += ch + "";
 				else 
-					throw new RuntimeException("forbidden character: " + ch); //TODO: propper error reporting
+					throw new RuntimeException("forbidden character: " + ch);
 			}
 			
 		}
@@ -68,7 +69,7 @@ public class StringUtill {
 	
 	public static boolean isMisc(char c)
 	{
-		return isInString(c, ",;.:_'!#%&()=?+-*/<>[](){}@$^~| ");
+		return isInString(c, ",;.:_'!#%&()=?+-*/<>[](){}@$^~| \n");
 	}
 	
 	public static boolean isSpacer(char c)

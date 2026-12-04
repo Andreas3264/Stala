@@ -24,178 +24,9 @@ end
 
 func output_file do "01234567" end
 
-func print_output_enabled do false end
-func print_comments_enabled do false end
-
-func bytes_per_register do 8 end
-
-func out_asm str do
-	print_output_enabled if str print end
-
-	output_file ?ptr -1 = if ret end
-
-	output_file ?ptr str file_write_string
-end
-
-func out_asm_number val do
-	"0123456789012345678901234567890" let number_buffer
-	number_buffer val 10 int_to_str
-	number_buffer out_asm
-end
-
-func out_section_code main_function_index do
-	"global _main\n" out_asm
-	"section .text\n" out_asm
-	"\n" out_asm
-
-	"_main:\n" out_asm
-	"lea rax, [rel mem]\n" out_asm
-	"mov [rel mem_ptr], rax\n" out_asm
-
-
-	"lea rax, [rel data_stack]\n" out_asm
-	"mov [rel dsp], rax\n" out_asm
-	"mov rbp, [rel dsp]\n" out_asm
-
-	"lea rax, [rel local_stack]\n" out_asm
-	"mov [rel lsp], rax\n" out_asm
-
-	# ENVP
-	"mov rax, rdx\n" out_asm
-	"call push_rax\n" out_asm
-
-	# ARGC
-	"mov rax, rdi\n" out_asm
-	"call push_rax\n" out_asm
-
-	# ARGV
-	"mov rax, rsi\n" out_asm
-	"call push_rax\n" out_asm
-
-	main_function_index out_call_function
-
-	"_exit:\n" out_asm
-	"mov rax, 0x2000001\n" out_asm
-	"mov rdi, 0\n" out_asm
-	"syscall\n" out_asm
-	"\n" out_asm
-end
-
-func out_section_data do
-	"\n" out_asm
-	"section .data\n" out_asm
-	"\n" out_asm
-end
-
-func out_section_end do
-	"\n" out_asm
-	"section .bss\n" out_asm
-	";; some global vars\n" out_asm
-	"\n" out_asm
-
-	";; stack for local variables\n" out_asm
-	"lsp: resq 1\n" out_asm
-	"local_stack: resq 65536\n" out_asm
-	"local_stack_end:\n" out_asm
-	"\n" out_asm
-
-	";; stack for data elements\n" out_asm
-	"dsp: resq 1\n" out_asm
-	"data_stack: resq 65536\n" out_asm
-	"data_stack_end:\n" out_asm
-	"\n" out_asm
-
-	";; memory region\n" out_asm
-	"mem_ptr: resq 1\n" out_asm
-	"mem: resb 16777216\n" out_asm
-	"mem_end:\n" out_asm
-	"\n" out_asm
-end
-
-func out_function_start index do
-	"\n" out_asm
-	"func_" out_asm index out_asm_number ":\n" out_asm
-end
-
-func out_pop_local index do
-	print_comments_enabled if ";; pop local variable\n" out_asm  end
-	"call pop_rax\n" out_asm
-	"mov rbx, [rel lsp]\n" out_asm
-	"mov [rbx + " out_asm index bytes_per_register * out_asm_number "], rax\n" out_asm
-end
-
-func out_push_local index do
-	print_comments_enabled if ";; push local variable\n" out_asm  end
-	"mov rbx, [rel lsp]\n" out_asm
-	"mov rax, [rbx + " out_asm index bytes_per_register * out_asm_number "]\n" out_asm
-	"call push_rax\n" out_asm
-end
-
-func out_inc_local value do
-	print_comments_enabled if ";; increment local pointer\n" out_asm  end
-	"mov rax, [rel lsp]\n" out_asm
-	"add rax, " out_asm value bytes_per_register * out_asm_number "\n" out_asm
-	"mov [rel lsp], rax\n" out_asm
-end
-
-func out_dec_local value do
-	print_comments_enabled if ";; decrement local pointer\n" out_asm  end
-	"mov rax, [rel lsp]\n" out_asm
-	"sub rax, " out_asm value bytes_per_register * out_asm_number "\n" out_asm
-	"mov [rel lsp], rax\n" out_asm
-end
-
-func out_push_value str do
-	print_comments_enabled if ";; push number\n" out_asm  end
-	"mov rax, " out_asm str out_asm "\n" out_asm
-	"call push_rax\n" out_asm
-end
-
-func out_push_string string_index do
-	print_comments_enabled if ";; push number\n" out_asm end
-	"lea rax, [rel str_" out_asm string_index out_asm_number "]\n" out_asm
-	"call push_rax\n" out_asm
-end
-
-func out_define_string string_index string do
-	"str_" out_asm string_index out_asm_number ": db " out_asm
-	while string ?8 0 != do
-		string ?8 out_asm_number
-		"," out_asm
-		string ++ let string
-	end
-	"0\n" out_asm
-end
-
-func out_call_function index do
-	print_comments_enabled if ";; function call\n" out_asm  end
-	"call func_" out_asm index out_asm_number "\n" out_asm
-end
-
-func out_return do
-	print_comments_enabled if ";; return\n" out_asm end
-	"ret\n" out_asm
-end
-
-func out_label label do
-	print_comments_enabled if ";; label\n" out_asm end
-	label out_asm ":\n" out_asm
-end
-
-func out_jump label do
-	print_comments_enabled if ";; jump\n" out_asm end
-	"jmp " out_asm label out_asm "\n" out_asm
-end
-
-func out_jump_zero label do
-	print_comments_enabled if ";; jump zero\n" out_asm end
-	"call pop_rax\n" out_asm
-	"test rax, rax\n" out_asm
-	"jz " out_asm label out_asm "\n" out_asm
-end
-
-
-
+#
+# BLOCK LOGIC
+#
 
 func tmp_label_string do
 	"01234567 01234567 01234567 01234567 01234567 01234567 01234567 01234567"
@@ -330,7 +161,7 @@ func parse input_file do
 	4096 new_list let function_list
 	4096 new_list let locals_list
 	
-	function_list "main" list_force_get_index_of_string out_section_code
+	function_list "main" string_list_force_get_index_of_string out_section_code
 
 	status_parse_source let parser_status
 	
@@ -550,7 +381,7 @@ func parse input_file do
 			token_is_identifier if
 				# the name of the function
 				function_string token_string strcpy
-				function_list function_string list_force_get_index_of_string out_function_start
+				function_list function_string string_list_force_get_index_of_string locals_per_function out_function_start
 				status_parse_function_args let parser_status
 			
 			else token_string strlen 0 = elif
@@ -576,7 +407,7 @@ func parse input_file do
 				# function argument identifier
 				
 				# add local variable to list
-				locals_list token_string list_force_get_index_of_string out_pop_local
+				locals_list token_string string_list_force_get_index_of_string out_pop_local
 				status_parse_function_args let parser_status
 			
 			else token_string strlen 0 = elif
@@ -654,7 +485,7 @@ func parse input_file do
 				block_stack list_peek let nblock
 				
 				nblock block_get_block_type block_type_if != 
-				nblock block_get_block_type block_type_elif != AND if
+				nblock block_get_block_type block_type_elif != and if
 					"else can only come after if or elif " error nblock block_get_block_type error fail
 				end
 				
@@ -667,7 +498,7 @@ func parse input_file do
 				block_stack list_get_size 0 = if
 					# end of function
 					status_parse_source let parser_status
-					out_return
+					function_list function_string string_list_get_index_of_string locals_per_function out_function_end
 					
 				else
 					block_stack list_pop let nblock
@@ -679,8 +510,8 @@ func parse input_file do
 						nblock out_end_while
 						
 					else nblock block_get_block_type block_type_if = 
-					     nblock block_get_block_type block_type_elif = OR
-					     nblock block_get_block_type block_type_else = OR elif
+					     nblock block_get_block_type block_type_elif = or
+					     nblock block_get_block_type block_type_else = or elif
 					     	nblock nblock block_get_block_sub_index ++ block_set_block_sub_index
 							nblock out_end_if
 						
@@ -691,7 +522,7 @@ func parse input_file do
 				end
 		
 			else token_string "ret" streq elif
-				out_return
+				function_list function_string string_list_get_index_of_string out_return
 		
 			else token_string "let" streq elif
 				status_parse_after_let let parser_status
@@ -712,7 +543,7 @@ func parse input_file do
 			else token_is_identifier elif 
 				# identifier is a local variable or function call
 
-				locals_list token_string list_get_index_of_string let local_index
+				locals_list token_string string_list_get_index_of_string let local_index
 				local_index -1 != if
 					# identifier is a local variable
 					local_index out_push_local
@@ -720,7 +551,7 @@ func parse input_file do
 				else
 					# identifier is a function
 					locals_list list_get_size out_inc_local
-					function_list token_string list_force_get_index_of_string out_call_function
+					function_list token_string string_list_force_get_index_of_string out_call_function
 					locals_list list_get_size out_dec_local
 				end
 				
@@ -767,7 +598,7 @@ func parse input_file do
 			
 			token_is_identifier if
 				# local variable identifier
-				locals_list token_string list_force_get_index_of_string out_pop_local
+				locals_list token_string string_list_force_get_index_of_string out_pop_local
 				status_parse_function_body let parser_status
 				
 			else token_string strlen 0 = elif
@@ -808,38 +639,4 @@ func parse input_file do
 
 	out_section_end
 	
-end
-
-func str_unescape src dst do
-	# ignore first "
-	src ++ let src 
-	while src ?8 0 != do
-		src ?8 let char
-		char "\"" ?8 = if
-			# must be end of string
-			dst 0 !8
-		else char "\\" ?8 = elif
-			src ++ let src
-			src ?8 let char
-
-			char "\\" ?8 = if
-				dst "\\" ?8 !8
-			else char "\"" ?8 = elif
-				dst "\"" ?8 !8
-			else char "n" ?8 = elif
-				dst "\n" ?8 !8
-			else char "t" ?8 = elif
-				dst "\t" ?8 !8
-			else char "s" ?8 = elif
-				dst 32 !8 # space
-			else
-				"invalid escape character" error fail
-			end
-			dst ++ let dst
-		else
-			dst char !8
-			dst ++ let dst
-		end
-		src ++ let src
-	end
 end

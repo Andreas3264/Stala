@@ -1,11 +1,9 @@
 
-func mem_start do
-	# move mem to rax
-	asm "lea rax, [rel mem]"
+# x86 64 asm
 
-	# push rax
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
+func mem_start do
+	asm "lea rax, [rel mem]"
+	asm "call push_rax"
 end
 
 func sizeof(ptr) do
@@ -16,88 +14,52 @@ func null do 0 end
 
 func dup x do x x end
 
-func !ptr do	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+func del x do end
+
+# addr value
+func !ptr do
+	asm "call pop_rbx"
+	asm "call pop_rax"
 	asm "mov [rax], rbx"
 end
 
+# addr
 func ?ptr do
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+	asm "call pop_rax"
 	asm "mov rbx, [rax]"
-	
-	# push rbx
-	asm "mov [rbp], rbx"
-	asm "add rbp, 8"
+	asm "call push_rbx"
 end
 
+# addr value
 func !8 do	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+	asm "call pop_rbx"
+	asm "call pop_rax"
 	asm "mov [rax], bl"
 end
 
+# addr
 func ?8 do
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+	asm "call pop_rax"
 	asm "movzx rbx, byte [rax]"
-	
-	# push rbx
-	asm "mov [rbp], rbx"
-	asm "add rbp, 8"
+	asm "call push_rbx"
 end
 
-func + do	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
+func + do
+	asm "call pop_rax"
+	asm "call pop_rbx"
 	asm "add rbx, rax"
-	
-	# push rbx
-	asm "mov [rbp], rbx"
-	asm "add rbp, 8"
+	asm "call push_rbx"
 end
 
 func ++ i do
 	i 1 +
 end
 
-func - do	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
+func - do
+	asm "call pop_rax"
+	asm "call pop_rbx"
 	asm "sub rbx, rax"
-	
-	# push rbx
-	asm "mov [rbp], rbx"
-	asm "add rbp, 8"
+	asm "call push_rbx"
 end
 
 func -- i do
@@ -105,43 +67,20 @@ func -- i do
 end
 
 func * do
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
+	asm "call pop_rax"
+	asm "call pop_rbx"
 	asm "mul rbx"
-	
-	# push rax
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
+	asm "call push_rax"
 end
 
+# returns [a / b] [a % b]
 func DIVMOD do
-	
-	# pop rcx (divisor)
-	asm "sub rbp, 8"
-	asm "mov rcx, [rbp]"
-	
-	# pop rax (dividend)
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-
-	# sign extend rdx
-	asm "cqo"
-	
+	asm "call pop_rcx" # divisor
+	asm "call pop_rax" # dividend
+	asm "cqo" # sign extend rdx
 	asm "idiv rcx"
-	
-	# push rax (quotient)
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
-	
-	# push rdx (remainder)
-	asm "mov [rbp], rdx"
-	asm "add rbp, 8"
+	asm "call push_rax" # quotient
+	asm "call push_rdx" # remainder
 end
 
 func / do
@@ -155,19 +94,10 @@ func % do
 end
 
 func >> do
-	# pop rcx
-	asm "sub rbp, 8"
-	asm "mov rcx, [rbp]"
-	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+	asm "call pop_rcx"
+	asm "call pop_rax"
 	asm "shr rax, cl"
-	
-	# push rax
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
+	asm "call push_rax"
 end
 
 func << a b do
@@ -176,44 +106,45 @@ func << a b do
 	a 2 * b -- <<
 end
 
-func AND do
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
+func and a b do
+	a b bit_and
+end
+
+func bit_and do
+	asm "call pop_rax"
+	asm "call pop_rbx"
 	asm "and rax, rbx"
-	
-	# push rax
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
+	asm "call push_rax"
 end
 
-func OR a b do
-	a NOT 
-	b NOT 
-	AND NOT
+func or a b do
+	a b bit_or
 end
 
-func XOR a b do
-	a b NOT AND
-	b a NOT AND
-	OR
+func bit_or a b do
+	a bit_not 
+	b bit_not
+	bit_and bit_not
 end
 
-func NOT do
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+func xor a b do
+	a b bit_xor
+end
+
+func bit_xor a b do
+	a b bit_not bit_and
+	b a bit_not bit_and
+	bit_or
+end
+
+func not a do
+	a bit_not
+end
+
+func bit_not do
+	asm "call pop_rax"
 	asm "not rax"
-	
-	# push rax
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
+	asm "call push_rax"
 end
 
 func true do 1 end
@@ -223,21 +154,11 @@ func false do 0 end
 func = do
 	asm "mov rcx, 0"
 	asm "mov rdx, 1"
-	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
+	asm "call pop_rax"
+	asm "call pop_rbx"
 	asm "cmp rbx, rax"
 	asm "cmove rcx, rdx"
-	
-	# push rcx
-	asm "mov [rbp], rcx"
-	asm "add rbp, 8"
+	asm "call push_rcx"
 end
 
 func != a b do
@@ -247,21 +168,11 @@ end
 func > do
 	asm "mov rcx, 0"
 	asm "mov rdx, 1"
-	
-	# pop rax
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
-	# pop rbx
-	asm "sub rbp, 8"
-	asm "mov rbx, [rbp]"
-	
+	asm "call pop_rax"
+	asm "call pop_rbx"
 	asm "cmp rax, rbx"
 	asm "cmovl rcx, rdx"
-	
-	# push rcx
-	asm "mov [rbp], rcx"
-	asm "add rbp, 8"
+	asm "call push_rcx"
 end
 
 func >= a b do
@@ -279,46 +190,32 @@ end
 func syscall7 num arg1 arg2 arg3 arg4 arg5 arg6 do
 	
 	num arg1 arg2 arg3 arg4 arg5 arg6
-	
-	asm "sub rbp, 8"
-	asm "mov r9, [rbp]"
-	
-	asm "sub rbp, 8"
-	asm "mov r8, [rbp]"
-	
-	asm "sub rbp, 8"
-	asm "mov r10, [rbp]"
-	
-	asm "sub rbp, 8"
-	asm "mov rdx, [rbp]"
-	
-	asm "sub rbp, 8"
-	asm "mov rsi, [rbp]"
-	
-	asm "sub rbp, 8"
-	asm "mov rdi, [rbp]"
-	
-	asm "sub rbp, 8"
-	asm "mov rax, [rbp]"
-	
+
+	asm "call pop_r9"
+	asm "call pop_r8"
+	asm "call pop_r10"
+	asm "call pop_rdx"
+	asm "call pop_rsi"
+	asm "call pop_rdi"
+	asm "call pop_rax"
+
 	asm "push rbp"
 	asm "mov rbp, rsp"
 	asm "syscall"
 	asm "pop rbp"
 	
 	# this is how a error is detected
-	asm "jc .syscall_error"
+	asm "jc _syscall_error"
 	
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
-	asm "jmp .syscall_end"
+	asm "call push_rax"
+
+	asm "jmp _syscall_end"
 	
-	asm ".syscall_error:"
+	asm "_syscall_error:"
+
 	asm "mov rax, -1"
-	asm "mov [rbp], rax"
-	asm "add rbp, 8"
-	
-	asm ".syscall_end:"
-	# return is on the stack
+	asm "call push_rax"
+
+	asm "_syscall_end:"
 end
 

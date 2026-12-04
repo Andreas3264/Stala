@@ -226,8 +226,38 @@ func int_to_str dst val base do
 	
 end
 
+func str_unescape dst src do
+	# ignore first "
+	src ++ let src 
+	while src ?8 0 != do
+		src ?8 let char
+		char "\"" ?8 = if
+			# must be end of string
+			dst 0 !8
+		else char "\\" ?8 = elif
+			src ++ let src
+			src ?8 let char
 
-
-
-
-
+			char "\\" ?8 = if
+				dst "\\" ?8 !8
+			else char "\"" ?8 = elif
+				dst "\"" ?8 !8
+			else char "n" ?8 = elif
+				dst "\n" ?8 !8
+			else char "t" ?8 = elif
+				dst "\t" ?8 !8
+			else char "s" ?8 = elif
+				dst "\s" ?8 !8 # space
+			else
+				# TODO: should the error reporter be here?
+				"invalid escape character: " error "?\n" dup char !8 error
+				reporter_report error fail
+			end
+			dst ++ let dst
+		else
+			dst char !8
+			dst ++ let dst
+		end
+		src ++ let src
+	end
+end

@@ -180,20 +180,6 @@ public class Main {
 		return function;
 	}
 	
-	private static final int BYTES_PER_REGISTER = 8;
-	
-	private static void printDataPush(PrintWriter out, String register)
-	{
-		out.println("mov [rbp], " + register);
-		out.println("add rbp, " + BYTES_PER_REGISTER);
-	}
-	
-	private static void printDataPop(PrintWriter out, String register)
-	{
-		out.println("sub rbp, " + BYTES_PER_REGISTER);
-		out.println("mov " + register + ", [rbp]");
-	}
-	
 	private static void printMacOSx86_64(Program program, PrintWriter out)
 	{
 		out.println("global _main");
@@ -207,14 +193,15 @@ public class Main {
 		out.println("lea rax, [rel mem]");
 		out.println("mov [rel mem_ptr], rax");
 		
-		out.println("lea rbp, [rel dat_stack]");
+		out.println("lea rax, [rel data_stack]");
+		out.println("mov [rel dsp], rax");
 		
-		out.println("lea rax, [rel loc_stack]");
-		out.println("mov [rel loc_stack_ptr], rax");
+		out.println("lea rax, [rel local_stack]");
+		out.println("mov [rel lsp], rax");
 
-		printDataPush(out, "rdx"); // ENVP
-		printDataPush(out, "rdi"); // ARGC
-		printDataPush(out, "rsi"); // ARGV
+		out.println("call push_rdx"); // ENVP
+		out.println("call push_rdi"); // ARGC
+		out.println("call push_rsi"); // ARGV
 		
 		out.println("call " + program.main.functionMap.get("main").label);
 		out.println("_exit:");
@@ -258,15 +245,15 @@ public class Main {
 		out.println("");
 		
 		out.println(";; stack for local variables");
-		out.println("loc_stack_ptr: resq 1");
-		out.println("loc_stack: resq " + program.variableStackSize);
-		out.println("loc_stack_end:");
+		out.println("lsp: resq 1");
+		out.println("local_stack: resq " + program.variableStackSize);
+		out.println("local_stack_end:");
 		out.println("");
 		
 		out.println(";; stack for data elements");
-		//out.println("dat_stack_ptr: resq 1");
-		out.println("dat_stack: resq " + program.dataStackSize);
-		out.println("dat_stack_end:");
+		out.println("dsp: resq 1");
+		out.println("data_stack: resq " + program.dataStackSize);
+		out.println("data_stack_end:");
 		out.println("");
 		
 		out.println(";; memory region");
@@ -279,20 +266,17 @@ public class Main {
 	private static void printFunctionMacOSx86_64(Function function, Source s, Program p, PrintWriter out)
 	{
 		out.println(function.label + ":");
-		out.println("mov rax, [rel loc_stack_ptr]");
-		out.println("add rax, " + (BYTES_PER_REGISTER*function.locals.size()));
-		out.println("mov [rel loc_stack_ptr], rax");
+		out.println("mov rax, " + function.locals.size());
+		out.println("call incl");
 		for(int i = function.args.size() - 1; i >= 0; i--)
 		{
-			printDataPop(out, "rax");
-			out.println("mov rbx, [rel loc_stack_ptr]");
-			out.println("mov [rbx - " + (BYTES_PER_REGISTER*i) + "], rax");
+			out.println("mov rax, " + i);
+			out.println("call popl");
 		}
 		printTokensMacOSx86_64(function, s, p, out);
 		out.println("end_" + function.label + ":");
-		out.println("mov rax, [rel loc_stack_ptr]");
-		out.println("sub rax, " + (BYTES_PER_REGISTER*function.locals.size()));
-		out.println("mov [rel loc_stack_ptr], rax");
+		out.println("mov rax, " + function.locals.size());
+		out.println("call decl");
 		out.println("ret");
 		out.println("");
 	}
@@ -309,16 +293,16 @@ public class Main {
 			if(type == TOKEN_TYPE.NUMBER)
 			{
 				out.println("mov rax, " + Long.decode(value));
-				printDataPush(out, "rax");
+				out.println("call push_rax");
 			}
 			else if(type == TOKEN_TYPE.STRING)
 			{
 				out.println("lea rax, [rel " + token.label + "]");
-				printDataPush(out, "rax");
+				out.println("call push_rax");
 			}
 			else if(type == TOKEN_TYPE.IF)
 			{
-				printDataPop(out, "rax");
+				out.println("call pop_rax");
 				out.println("test rax, rax");
 				Token toToken = token.conditionalNext;
 				String toLable = toToken.label;
@@ -326,7 +310,7 @@ public class Main {
 			}
 			else if(type == TOKEN_TYPE.ELIF)
 			{
-				printDataPop(out, "rax");
+				out.println("call pop_rax");
 				out.println("test rax, rax");
 				Token toToken = token.conditionalNext;
 				String toLable = toToken.label;
@@ -358,7 +342,7 @@ public class Main {
 			}
 			else if(type == TOKEN_TYPE.DO)
 			{
-				printDataPop(out, "rax");
+				out.println("call pop_rax");
 				out.println("test rax, rax");
 				Token toToken = token.conditionalNext;
 				String toLable = toToken.label;
@@ -371,9 +355,8 @@ public class Main {
 			else if(type == TOKEN_TYPE.LET)
 			{
 				int index = f.locals.indexOf(value);
-				printDataPop(out, "rax");
-				out.println("mov rbx, [rel loc_stack_ptr]");
-				out.println("mov [rbx - " + (8*index) + "], rax");
+				out.println("mov rax, " + index);
+				out.println("call popl");
 			}
 			else if(type == TOKEN_TYPE.ASM)
 			{
@@ -385,10 +368,8 @@ public class Main {
 				if(f.locals.indexOf(value) != -1)
 				{
 					int index = f.locals.indexOf(value);
-					
-					out.println("mov rbx, [rel loc_stack_ptr]");
-					out.println("mov rax, [rbx - " + (index * 8) + "]");
-					printDataPush(out, "rax");
+					out.println("mov rax, " + index);
+					out.println("call pushl");
 				}
 				// Is a file local function
 				else if(s.functionMap.containsKey(value))
@@ -405,5 +386,4 @@ public class Main {
 			token = token.next;
 		}
 	}
-
 }
