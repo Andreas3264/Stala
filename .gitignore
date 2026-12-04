@@ -3,7 +3,6 @@
 /bootstrap/StalaJava/bin
 /bootstrap/StalaJava/.classpath
 /bootstrap/StalaJava/.project
-/bootstrap/capability.txt
 /build_tmp
 run.sh
 test.stala
