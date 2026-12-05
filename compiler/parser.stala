@@ -40,8 +40,9 @@ func parser_parse_source token include_list program source do
 	while token null != do
 
 		token token_get_text let token_text
+		token token_get_type let token_type
 
-		token_text "func" streq if
+		token_type token_type_func = if
 			new_function let function
 			function token token_get_guid function_set_index
 			source source_get_function_list function list_add
@@ -120,7 +121,9 @@ func parser_parse_function_args token locals_list do
 		#TODO set reporter status
 		token error_report_assert_not_end
 		token token_get_text let token_string
-		token_string "do" streq if
+		token token_get_type let token_type
+		token_type token_type_do = if
+			token token_type_do_func token_set_type
 			token token_get_next ret
 		end
 		token report_set_token
@@ -144,92 +147,97 @@ func parser_parse_block token source function do
 		#TODO set reporter status
 		token error_report_assert_not_end
 		token token_get_text let token_string
+		token token_get_type let token_type
 
-		token_string "func" streq if
+		token_type token_type_func = if
 			"unexpected: func in function body, missing end?" error_report_block_error
-		else token_string "while" streq elif
+		else token_type token_type_while = elif
 			new_list let chain
 			chain token list_add
 			block_stack chain list_push
-		else token_string "do" streq elif
+		else token_type token_type_do = elif
 			block_stack list_get_size 0 = if
 				"missing block before do" error_report_block_error
 			end
 			block_stack list_peek let chain
-			chain 0 list_get_index token_get_text "while" streq false = if
+			chain 0 list_get_index token_get_type token_type_while != if
 				"missing while before do" error_report_block_error
 			end
+			token token_type_do_while token_set_type
 			chain token list_add
-		else token_string "if" streq elif
+		else token_type token_type_if = elif
 			new_list let chain
 			chain token list_add
 			block_stack chain list_push
-		else token_string "elif" streq elif
+		else token_type token_type_elif = elif
 			block_stack list_get_size 0 = if
 				"missing block before elif" error_report_block_error
 			end
 			block_stack list_peek let chain
-			chain list_peek token_get_text "else" streq false = if
+			chain list_peek token_get_type token_type_else != if
 				"missing else before elif" error_report_block_error
 			end
 			chain token list_add
-		else token_string "else" streq elif
+		else token_type token_type_else = elif
 			block_stack list_get_size 0 = if
 				"missing block before else" error_report_block_error
 			end
 			block_stack list_peek let chain
-			chain list_peek token_get_text "if" streq false = if
-				chain list_peek token_get_text "elif" streq false = if
+			chain list_peek token_get_type token_type_if != if
+				chain list_peek token_get_type token_type_elif != if
 					"missing if/elif before else" error_report_block_error
 				end
 			end
 			chain token list_add
-		else token_string "end" streq elif
+		else token_type token_type_end = elif
 			block_stack list_get_size 0 = if
 				# end of function
 				report_end_function
+				token token_type_end_func token_set_type
 				# break token chain at function end
 				token token_get_next let token_to_return
 				token null token_set_next
 				token_to_return ret
 			else
 				block_stack list_pop let chain
-				chain list_peek token_get_text "do" streq if
+				chain list_peek token_get_type token_type_do_while = if
 					# end of while-do
+					token token_type_end_while token_set_type
 					chain token list_add
 					chain handle_while_chain
-				else chain list_peek token_get_text "if" streq elif
+				else chain list_peek token_get_type token_type_if = elif
 					# end of if-end
+					token token_type_end_if token_set_type
 					chain token list_add
 					chain handle_if_chain
-				else chain list_peek token_get_text "elif" streq elif
+				else chain list_peek token_get_type token_type_elif = elif
 					# end of if-else-elif-end
+					token token_type_end_if token_set_type
 					chain token list_add
 					chain handle_if_chain
-				else chain list_peek token_get_text "else" streq elif
+				else chain list_peek token_get_type token_type_else = elif
 					# end of if/elif-else end
+					token token_type_end_if token_set_type
 					chain token list_add
 					chain handle_if_chain
-				else chain list_peek token_get_text "while" streq elif
+				else chain list_peek token_get_type token_type_while = elif
 					# invalid while-end
 					"while-end" error_report_block_error
 				else
 					"invalid chain token" error_report_unreachable
 				end
 			end
-		else token_string "ret" streq elif
+		else token_type token_type_ret = elif
 			# nothing to do here
-		else token_string "let" streq elif
+		else token_type token_type_let = elif
 			token parser_parse_let let local_name
 			token local_name token_set_data
 			function function_get_local_list let local_list
 			local_list local_name list_add
-		else token_string "asm" streq elif
+		else token_type token_type_asm = elif
 			token parser_parse_asm let asm_string
 			token asm_string token_set_data
 		else token token_get_type token_type_number = elif
-			# nothing to do here
-		else token_string "-1" streq elif #TODO:improve, quick fix for negative number -1
 			# nothing to do here
 		else token token_get_type token_type_identifier = elif 
 			# local variable or function call
@@ -251,19 +259,20 @@ func handle_if_chain chain do
 	while chain list_get_size i != do
 		chain i list_get_index let token
 		token token_get_text let token_string
+		token token_get_type let token_type
 		
-		token_string "if" streq if
+		token_type token_type_if = if
 			# jump zero to next -> (else or end)
 			chain i ++ list_get_index let next_token
 			token next_token token_set_data
-		else token_string "elif" streq elif
+		else token_type token_type_elif = elif
 			# jump zero to next -> (else or end)
 			chain i ++ list_get_index let next_token
 			token next_token token_set_data
-		else token_string "else" streq elif
+		else token_type token_type_else = elif
 			# jump to end
 			token last_token token_set_data
-		else token_string "end" streq elif
+		else token_type token_type_end_if = elif
 			# do nothing
 		else
 			"invalid if chain" error_report_unreachable

@@ -251,7 +251,7 @@ func str_unescape dst src do
 			else
 				# TODO: should the error reporter be here?
 				"invalid escape character: " error "?\n" dup char !8 error
-				reporter_report error fail
+				fail
 			end
 			dst ++ let dst
 		else

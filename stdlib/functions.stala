@@ -12,6 +12,10 @@ func -- i do
 	i 1 -
 end
 
+func -1 do
+	0 --
+end
+
 func / do
 	DIVMOD let rem let quo
 	quo

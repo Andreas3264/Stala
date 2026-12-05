@@ -68,40 +68,41 @@ end
 func function_code_gen_token program source function token tmp_buffer do
 	
 	token token_get_text let token_string
-	
-	token_string "while" streq if
+	token token_get_type let token_type	
+
+	token_type token_type_while = if
 		token out_label_token
-	else token_string "do" streq elif
+	else token_type token_type_do_while = elif
 		token token_get_data out_jump_zero_token
-	else token_string "if" streq elif
+	else token_type token_type_if = elif
 		token token_get_data out_jump_zero_token
-	else token_string "elif" streq elif
+	else token_type token_type_elif = elif
 		token token_get_data out_jump_zero_token
-	else token_string "else" streq elif
+	else token_type token_type_else = elif
 		token token_get_data out_jump_token
 		token out_label_token
-	else token_string "end" streq elif
+	else token_type token_type_end_func = elif
+		# nothing to do here
+	else token_type token_type_end_while = elif
 		token token_get_data let token_data
-		token_data null != if
-			token_data out_jump_token
-		end
+		token_data out_jump_token
 		token out_label_token
-	else token_string "ret" streq elif
+	else token_type token_type_end_if = elif
+		token out_label_token
+	else token_type token_type_ret = elif
 		function function_get_index out_return
-	else token_string "let" streq elif
+	else token_type token_type_let = elif
 		token token_get_data let local_name
 		function local_name function_get_index_of_local let local_index
 		local_index -1 = if 
 			"token index -1" error_report_unreachable
 		end
 		local_index out_pop_local
-	else token_string "asm" streq elif
+	else token_type token_type_asm = elif
 		tmp_buffer token token_get_data str_unescape
 		tmp_buffer "\n" strcat
 		tmp_buffer out_asm
 	else token token_get_type token_type_number = elif
-		token_string out_push_value
-	else token_string "-1" streq elif #TODO:improve, quick fix for negative number -1
 		token_string out_push_value
 	else token token_get_type token_type_identifier = elif 
 		function function_get_local_list let local_list

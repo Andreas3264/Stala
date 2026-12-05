@@ -40,7 +40,7 @@ func tokenizer_tokenize file_reader do
 
 	while has_tokens do
 		tokenizer file_reader tokenizer_next_token let token
-		token token_get_text strlen 0 != if
+		token null != if
 			first_token null = if
 				token let first_token
 			end
@@ -70,7 +70,33 @@ func tokenizer_next_token tokenizer file_reader do
 	end
 
 	tokenizer tokenizer_get_token let token
-	token token_string strdup token_set_text
+
+	token_string strlen 0 = if
+		null ret
+	else token_string "while" streq elif
+		token token_type_while token_set_type
+	else token_string "do" streq elif
+		token token_type_do token_set_type
+	else token_string "if" streq elif
+		token token_type_if token_set_type
+	else token_string "elif" streq elif
+		token token_type_elif token_set_type
+	else token_string "else" streq elif
+		token token_type_else token_set_type
+	else token_string "end" streq elif
+		token token_type_end token_set_type
+	else token_string "func" streq elif
+		token token_type_func token_set_type
+	else token_string "ret" streq elif
+		token token_type_ret token_set_type
+	else token_string "let" streq elif
+		token token_type_let token_set_type
+	else token_string "asm" streq elif
+		token token_type_asm token_set_type
+	else
+		token token_string strdup token_set_text
+	end
+
 	token ret
 end
 

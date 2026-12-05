@@ -51,6 +51,7 @@ func svm_next svm do
 	svm svm_get_current_function let c_function
 
 	instruction token_get_text let instruction_text
+	instruction token_get_type let instruction_type
 
 	instruction_text println
 	
@@ -96,18 +97,11 @@ func svm_next svm do
 	# START OF KEYWORDS
 
 
-	else instruction_text "ret" streq elif
+	else instruction_type token_type_ret = elif
 		svm svm_return
-	else instruction_text "end" streq elif
-		
-		# TODO: check for while-end
-		instruction token_get_next null = if
-			svm svm_return
-		else
-			"unimplemented: end\n" error fail
-		end
-
-	else instruction_text "let" streq elif
+	else instruction_type token_type_end_func = elif
+		svm svm_return
+	else instruction_type token_type_let =  elif
 		instruction token_get_data let local_name
 		svm svm_get_current_function local_name function_get_index_of_local let local_index
 		local_index -1 != if
@@ -115,7 +109,7 @@ func svm_next svm do
 		else
 			"unknown identifier after let: " error local_name error fail
 		end
-	else instruction token_get_type token_type_identifier = elif
+	else instruction_type token_type_identifier = elif
 		svm svm_get_program instruction_text program_search_for_function let call_function
 		call_function null != if
 			svm call_function svm_call_function
@@ -129,7 +123,7 @@ func svm_next svm do
 			end
 		end
 	else
-		"unknown instruction: " error instruction_text error fail
+		"unknown instruction: " error instruction_type error " " error instruction_text error fail
 	end
 
 	svm svm_get_current_instruction let instruction
