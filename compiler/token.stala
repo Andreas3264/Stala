@@ -1,26 +1,30 @@
-func token_type_unassigned do "type:UNASSIGNED" end
-func token_type_string     do "type:string" end
-func token_type_identifier do "type:identifier" end #TODO: should be local-var of function
-func token_type_number     do "type:number" end
+func token_type_unassigned    do "type:UNASSIGNED" end
+func token_type_string        do "type:string" end
+func token_type_identifier    do "type:identifier" end
+func token_type_number        do "type:number" end
 
-func token_type_func       do "type:func" end
-func token_type_ret        do "type:ret" end
-func token_type_let        do "type:let" end
-func token_type_asm        do "type:asm" end
+func token_type_push_local    do "type:push-local" end
+func token_type_pop_local     do "type:pop-local" end
+func token_type_call_function do "type:call-function" end
 
-func token_type_if         do "type:if" end
-func token_type_elif       do "type:elif" end
-func token_type_else       do "type:else" end
-func token_type_while      do "type:while" end
+func token_type_func          do "type:func" end
+func token_type_ret           do "type:ret" end
+func token_type_let           do "type:let" end
+func token_type_asm           do "type:asm" end
 
-func token_type_do         do "type:do" end
-func token_type_do_func    do "type:do-func" end
-func token_type_do_while   do "type:do-while" end
+func token_type_if            do "type:if" end
+func token_type_elif          do "type:elif" end
+func token_type_else          do "type:else" end
+func token_type_while         do "type:while" end
 
-func token_type_end        do "type:end" end
-func token_type_end_func   do "type:end-func" end
-func token_type_end_while  do "type:end-while" end
-func token_type_end_if     do "type:end-if" end
+func token_type_do            do "type:do" end
+func token_type_do_func       do "type:do-func" end
+func token_type_do_while      do "type:do-while" end
+
+func token_type_end           do "type:end" end
+func token_type_end_func      do "type:end-func" end
+func token_type_end_while     do "type:end-while" end
+func token_type_end_if        do "type:end-if" end
 
 
 func token_guid_ptr do "012345678" end

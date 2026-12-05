@@ -48,13 +48,6 @@ func parser_parse_source token include_list program source do
 			source source_get_function_list function list_add
 			token source function parser_parse_function let token
 
-			#check function name collisions
-			program function function_get_name program_search_for_function let other_function
-			other_function null != if
-				#TODO set correct token, can be EOF
-				#tokens list_peek report_set_token
-				other_function error_report_duplicate_function
-			end
 			program program_get_function_list function list_add
 
 			function function_get_name "main" streq if
@@ -149,7 +142,10 @@ func parser_parse_block token source function do
 		token token_get_text let token_string
 		token token_get_type let token_type
 
-		token_type token_type_func = if
+		token_type token_type_ret = if
+		else token token_get_type token_type_number = elif
+		else token token_get_type token_type_identifier = elif 
+		else token_type token_type_func = elif
 			"unexpected: func in function body, missing end?" error_report_block_error
 		else token_type token_type_while = elif
 			new_list let chain
@@ -227,20 +223,15 @@ func parser_parse_block token source function do
 					"invalid chain token" error_report_unreachable
 				end
 			end
-		else token_type token_type_ret = elif
-			# nothing to do here
 		else token_type token_type_let = elif
 			token parser_parse_let let local_name
-			token local_name token_set_data
 			function function_get_local_list let local_list
-			local_list local_name list_add
+			local_list local_name string_list_force_get_index_of_string let local_index
+			token token_type_pop_local token_set_type
+			token local_index token_set_data
 		else token_type token_type_asm = elif
 			token parser_parse_asm let asm_string
 			token asm_string token_set_data
-		else token token_get_type token_type_number = elif
-			# nothing to do here
-		else token token_get_type token_type_identifier = elif 
-			# local variable or function call
 		else token token_get_type token_type_string = elif
 			function function_get_string_list token list_add
 		else

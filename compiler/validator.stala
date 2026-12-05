@@ -1,0 +1,88 @@
+func validator_validate program do
+
+	# check that main function is defined
+	program program_get_main_function null = if
+		"main" error_report_failed_to_define_main
+	end
+
+	program validator_program
+end
+
+func validator_program program do
+	program program_get_source_list let source_list
+	0 let i
+	while source_list list_get_size i != do
+		source_list i list_get_index let source
+		program source validator_source
+		i ++ let i
+	end
+end
+
+func validator_source program source do
+	source source_get_name report_begin_source
+
+	source source_get_function_list let function_list
+	0 let i
+	while function_list list_get_size i != do
+		function_list i list_get_index let function
+		program source function validator_function
+		i ++ let i
+	end
+end
+
+func validator_function program source function do
+	function function_get_name report_begin_function
+
+	# check function name collisions
+	program function function_get_name program_search_for_function let other_function
+	other_function function != if
+		other_function error_report_duplicate_function
+	end
+
+	function function_get_body let current_token
+	while current_token null != do
+		program source function current_token validator_token
+		current_token token_get_next let current_token
+	end
+end
+
+func validator_token program source function token do
+	
+	token token_get_text let token_string
+	token token_get_type let token_type	
+
+	token_type token_type_while = if
+	else token_type token_type_do_while = elif
+	else token_type token_type_if = elif
+	else token_type token_type_elif = elif
+	else token_type token_type_else = elif
+	else token_type token_type_end_func = elif
+	else token_type token_type_end_while = elif
+	else token_type token_type_end_if = elif
+	else token_type token_type_ret = elif
+	else token_type token_type_asm = elif
+	else token_type token_type_number = elif
+	else token_type token_type_string = elif
+	else token_type token_type_pop_local = elif
+	else token token_get_type token_type_identifier = elif 
+		function function_get_local_list let local_list
+		function token_string function_get_index_of_local let local_index
+		local_index -1 != if
+			# identifier is a local variable
+			token token_type_push_local token_set_type
+			token local_index token_set_data
+		else
+			# identifier is function
+			program token_string program_search_for_function let call_func
+			call_func null != if
+				token token_type_call_function token_set_type
+				token call_func token_set_data
+			else
+				token report_set_token
+				token_string error_report_undefined
+			end
+		end
+	else
+		"token validator" error_report_unreachable
+	end
+end

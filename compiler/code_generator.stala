@@ -1,9 +1,5 @@
 func code_gen program do
 
-	# check that main function is defined
-	program program_get_main_function null = if
-		"main" error_report_failed_to_define_main
-	end
 	program program_get_main_function function_get_index out_section_code
 
 	1024 malloc let tmp_buffer
@@ -43,7 +39,7 @@ func function_code_gen_source program source tmp_buffer do
 end
 
 func function_code_gen_function program source function tmp_buffer do
-	function function_get_name report_begin_function	
+	function function_get_name report_begin_function
 
 	function function_get_index
 	function function_get_local_list list_get_size
@@ -91,36 +87,19 @@ func function_code_gen_token program source function token tmp_buffer do
 		token out_label_token
 	else token_type token_type_ret = elif
 		function function_get_index out_return
-	else token_type token_type_let = elif
-		token token_get_data let local_name
-		function local_name function_get_index_of_local let local_index
-		local_index -1 = if 
-			"token index -1" error_report_unreachable
-		end
-		local_index out_pop_local
+	else token_type token_type_pop_local = elif
+		token token_get_data out_pop_local
 	else token_type token_type_asm = elif
 		tmp_buffer token token_get_data str_unescape
 		tmp_buffer "\n" strcat
 		tmp_buffer out_asm
-	else token token_get_type token_type_number = elif
+	else token_type token_type_number = elif
 		token_string out_push_value
-	else token token_get_type token_type_identifier = elif 
-		function function_get_local_list let local_list
-		function token_string function_get_index_of_local let local_index
-		local_index -1 != if
-			# identifier is a local variable
-			local_index out_push_local
-		else
-			# identifier is function
-			program token_string program_search_for_function let call_func
-			call_func null != if
-				call_func function_get_index out_call_function
-			else
-				token report_set_token
-				token_string error_report_undefined
-			end
-		end
-	else token token_get_type token_type_string = elif
+	else token_type token_type_push_local = elif
+		token token_get_data out_push_local
+	else token_type token_type_call_function = elif
+		token token_get_data function_get_index out_call_function
+	else token_type token_type_string = elif
 		token token_get_guid let string_index
 		string_index out_push_string
 	else

@@ -101,27 +101,16 @@ func svm_next svm do
 		svm svm_return
 	else instruction_type token_type_end_func = elif
 		svm svm_return
-	else instruction_type token_type_let =  elif
-		instruction token_get_data let local_name
-		svm svm_get_current_function local_name function_get_index_of_local let local_index
-		local_index -1 != if
-			svm local_index svm_pop_local
-		else
-			"unknown identifier after let: " error local_name error fail
-		end
-	else instruction_type token_type_identifier = elif
-		svm svm_get_program instruction_text program_search_for_function let call_function
-		call_function null != if
-			svm call_function svm_call_function
-			true ret
-		else
-			svm svm_get_current_function instruction_text function_get_index_of_local let local_index
-			local_index -1 != if
-				svm local_index svm_push_local
-			else
-				"unknown identifier: " error instruction_text error fail
-			end
-		end
+	else instruction_type token_type_pop_local = elif
+		instruction token_get_data let local_index
+		svm local_index svm_pop_local
+	else instruction_type token_type_call_function = elif
+		instruction token_get_data let call_function
+		svm call_function svm_call_function
+		true ret
+	else instruction_type token_type_push_local = elif	
+		instruction token_get_data let local_index
+		svm local_index svm_push_local
 	else
 		"unknown instruction: " error instruction_type error " " error instruction_text error fail
 	end
