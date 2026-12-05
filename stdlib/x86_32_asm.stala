@@ -1,3 +1,4 @@
+include "stdlib/functions.stala"
 # x86 32 asm
 
 func mem_start do
@@ -6,14 +7,8 @@ func mem_start do
 end
 
 func sizeof(ptr) do
-	8
+	4
 end
-
-func null do 0 end
-
-func dup x do x x end
-
-func del x do end
 
 # addr value
 func !ptr do
@@ -50,19 +45,11 @@ func + do
 	asm "call push_ebx"
 end
 
-func ++ i do
-	i 1 +
-end
-
 func - do
 	asm "call pop_eax"
 	asm "call pop_ebx"
 	asm "sub ebx, eax"
 	asm "call push_ebx"
-end
-
-func -- i do
-	i 1 -
 end
 
 func * do
@@ -82,16 +69,6 @@ func DIVMOD do
 	asm "call push_edx" # remainder
 end
 
-func / do
-	DIVMOD let rem let quo
-	quo
-end
-
-func % do
-	DIVMOD let rem let quo
-	rem
-end
-
 func >> do
 	asm "call pop_ecx"
 	asm "call pop_eax"
@@ -99,40 +76,18 @@ func >> do
 	asm "call push_eax"
 end
 
-func << a b do
-	b 1 < if a ret end
-	b 63 > if 0 ret end
-	a 2 * b -- <<
-end
-
-func AND do
+func bit_and do
 	asm "call pop_eax"
 	asm "call pop_ebx"
 	asm "and eax, ebx"
 	asm "call push_eax"
 end
 
-func OR a b do
-	a NOT 
-	b NOT 
-	AND NOT
-end
-
-func XOR a b do
-	a b NOT AND
-	b a NOT AND
-	OR
-end
-
-func NOT do
+func bit_not do
 	asm "call pop_eax"
 	asm "not eax"
 	asm "call push_eax"
 end
-
-func true do 1 end
-
-func false do 0 end
 
 func = do
 	asm "mov ecx, 0"
@@ -144,10 +99,6 @@ func = do
 	asm "call push_ecx"
 end
 
-func != a b do
-	1 a b = -
-end
-
 func > do
 	asm "mov ecx, 0"
 	asm "mov edx, 1"
@@ -156,18 +107,6 @@ func > do
 	asm "cmp eax, ebx"
 	asm "cmovl ecx, edx"
 	asm "call push_ecx"
-end
-
-func >= a b do
-	1 a b < -
-end
-
-func < a b do
-	b a >
-end
-
-func <= a b do
-	1 a b > -
 end
 
 func syscall7 num arg1 arg2 arg3 arg4 arg5 arg6 do
@@ -201,4 +140,3 @@ func syscall7 num arg1 arg2 arg3 arg4 arg5 arg6 do
 
 	asm ".syscall_end:"
 end
-

@@ -1,0 +1,93 @@
+func null do 0 end
+
+func dup x do x x end
+
+func del x do end
+
+func ++ i do
+	i 1 +
+end
+
+func -- i do
+	i 1 -
+end
+
+func / do
+	DIVMOD let rem let quo
+	quo
+end
+
+func % do
+	DIVMOD let rem let quo
+	rem
+end
+
+func << a b do
+	b 1 < if a ret end
+	b 63 > if 0 ret end
+	a 2 * b -- <<
+end
+
+func and a b do
+	a if
+		b if
+			true
+		else
+			false
+		end
+	else
+		false
+	end
+end
+
+func or a b do
+	a not
+	b not
+	and not
+end
+
+func bit_or a b do
+	a bit_not 
+	b bit_not
+	bit_and bit_not
+end
+
+func xor a b do
+	a b not and
+	b a not and
+	or
+end
+
+func bit_xor a b do
+	a b bit_not bit_and
+	b a bit_not bit_and
+	bit_or
+end
+
+func not a do
+	a if 
+		false
+	else
+		true
+	end
+end
+
+func true do 1 end
+
+func false do 0 end
+
+func != a b do
+	a b = not
+end
+
+func >= a b do
+	a b < not
+end
+
+func < a b do
+	b a >
+end
+
+func <= a b do
+	a b > not
+end
