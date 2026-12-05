@@ -11,6 +11,7 @@ func token_type_func          do "type:func" end
 func token_type_ret           do "type:ret" end
 func token_type_let           do "type:let" end
 func token_type_asm           do "type:asm" end
+func token_type_include       do "type:include" end
 
 func token_type_if            do "type:if" end
 func token_type_elif          do "type:elif" end

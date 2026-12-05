@@ -93,6 +93,8 @@ func tokenizer_next_token tokenizer file_reader do
 		token token_type_let token_set_type
 	else token_string "asm" streq elif
 		token token_type_asm token_set_type
+	else token_string "include" streq elif
+		token token_type_include token_set_type
 	else
 		token token_string strdup token_set_text
 	end

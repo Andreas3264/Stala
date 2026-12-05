@@ -54,7 +54,7 @@ func parser_parse_source token include_list program source do
 				program function program_set_main_function
 			end
 			
-		else token_text "include" streq elif
+		else token_type token_type_include = elif
 			token include_list buffer parser_parse_include let token
 		else
 			"unexpected token in source: " error
