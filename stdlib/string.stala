@@ -1,4 +1,3 @@
-# string manipulation
 
 func strcpy dst src do
 	while true do
@@ -8,12 +7,6 @@ func strcpy dst src do
 		src ++ let src
 		dst ++ let dst
 	end
-end
-
-func strdup str do
-	str strlen ++ malloc let dst
-	dst str strcpy
-	dst
 end
 
 func strcat dst src do
@@ -26,8 +19,6 @@ func strcatchr dst char do
 	dst char !8
 	dst ++ 0 !8
 end
-
-# string examination
 
 func strlen str do
 	0 let i
@@ -59,7 +50,6 @@ func streq str1 str2 do
 	str1 str2 strcmp 0 =
 end
 
-# str str - int
 func strcmp str1 str2 do
 	while true do
 		str1 ?8 let ch1
@@ -98,8 +88,6 @@ func strncmp str1 str2 len do
 	end
 end
 
-# memory functions
-
 func memcpy src dst len do
 	while len 0 != len -- let len do
 		src ?8 let char
@@ -109,7 +97,6 @@ func memcpy src dst len do
 	end
 end
 
-# convertion
 
 func is_str_int str base do
 	str base try_str_to_int let val let status
@@ -226,7 +213,7 @@ func int_to_str dst val base do
 	
 end
 
-func str_unescape dst src do
+func str_unescape src dst do
 	# ignore first "
 	src ++ let src 
 	while src ?8 0 != do
@@ -249,9 +236,7 @@ func str_unescape dst src do
 			else char "s" ?8 = elif
 				dst "\s" ?8 !8 # space
 			else
-				# TODO: should the error reporter be here?
-				"invalid escape character: " error "?\n" dup char !8 error
-				reporter_report error fail
+				"invalid escape character" error fail
 			end
 			dst ++ let dst
 		else

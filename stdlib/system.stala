@@ -1,3 +1,4 @@
+
 func syscall1 num do
 	num 0 0 0 0 0 0 syscall7
 end
@@ -30,14 +31,6 @@ func exit status do
 	0x2000001 status syscall2
 end
 
-#
-# PID RETURNED IS THE SAME IN BOTH PROCESSES
-# pid - child process id returned
-# WRONG pid - child process pid returned in parent, 0 returned in child, -1 on error
-#
-func fork do
-	0x2000002 syscall1
-end
 
 #
 # fd - file descriptor to read from
@@ -90,41 +83,3 @@ end
 func unlink path do
 	0x2000000 10 + path syscall2
 end
-
-#
-# pid - the process id of this process
-#
-func getpid do
-	0x2000000 20 + syscall1
-end
-
-#
-# pid - the process id of the parent process
-#
-func getppid do
-	0x2000000 39 + syscall1
-end
-
-#
-# fd - the file descriptor
-# op - the process id of the parent process
-# argp - arguments
-#
-# status - 0 on success, -1 on error
-#
-func ioctl fd op argp do
-	0x2000000 54 + fd op argp syscall4
-end
-
-#
-# path - path to file to execute
-# argv - argv to pass to the new process
-# envp - envp to pass to the new process
-#
-# status - no return on success, -1 on error
-#
-func execve path argv envp do
-	0x2000000 59 + path argv envp syscall4
-end
-
-

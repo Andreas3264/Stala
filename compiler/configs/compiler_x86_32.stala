@@ -1,7 +1,0 @@
-include "stdlib/x86_32_asm.stala"
-include "compiler/output/compiler_out_x86_32.stala"
-include "compiler/compiler.stala"
-
-# this compiler gets compiled to x86_32 assembly
-#
-# this compiler generates x86_32 assembly

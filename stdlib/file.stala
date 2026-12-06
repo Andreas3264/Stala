@@ -1,35 +1,41 @@
 
 func EOF do -1 end
 
-#
-#
-# TODO: o_trunc does not work
 func create_and_open_file path do
 	# 01000 - o_create
 	# 00100 - o_trunc
 	# 00002 - read write
 	# path 01102 0644 open let status IMPORTANT OCTAL NOT SUPPORTED
 	path 0x242 0x1A4 open let status
+
+	status -1 = if
+		"error creating and opening file: " error path error fail
+	end
+	
 	status
 end
 
-#
-#
-# return -1 on error
 func try_open_file path do
 	# 01000 - o_create
 	# 00100 - o_trunc
 	# 00003 - read write
 	# IMPORTANT OCTAL NOT SUPPORTED
 	path 2 0 open let status
+
+	status -1 = if
+		"error opening file: " error path error fail
+	end
+	
 	status
 end
 
-#
-#
-# [path] -> [status]
 func remove_file path do
 	path unlink let status
+
+	status -1 = if
+		"error removing file: " error path error
+	end
+	
 	status
 end
 
@@ -37,11 +43,13 @@ func exists_file path do # TODO: implement
 
 end
 
-#
-#
-# [fd] -> [status]
 func close_file fd do
 	fd close let status
+
+	status -1 = if
+		"error closing fd " error
+	end
+	
 	status
 end
 
@@ -83,4 +91,3 @@ end
 func file_write_string fd str do
 	fd str str strlen write let len
 end
-

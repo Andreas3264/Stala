@@ -1,3 +1,4 @@
+
 func new_array size do
 	size ++ sizeof(ptr) * malloc let array
 	array size !ptr
@@ -21,3 +22,4 @@ func array_set_index arr index value do
 	index 0 < if "array index out ouf bounds" error fail end
 	arr index ++ sizeof(ptr) * + value !ptr
 end
+

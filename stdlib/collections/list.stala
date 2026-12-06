@@ -1,3 +1,4 @@
+
 func new_list do
 	2 let size 				# default list size
 	2 new_array let list			# size of list struct

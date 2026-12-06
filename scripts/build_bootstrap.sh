@@ -13,7 +13,7 @@ mkdir "$TEMP_DIR"
 echo "compiling StalaJava"
 find bootstrap/StalaJava/src -type f -name "*.java" -print0 | xargs -0 javac -d "$TEMP_DIR"/StalaJava/bin -Xlint:deprecation
 
-FIRST="R1"
+FIRST="R0"
 
 ./bootstrap/"$FIRST"/merge.sh
 
@@ -21,6 +21,4 @@ echo "compiling $FIRST with original Java compiler"
 java -cp "$TEMP_DIR"/StalaJava/bin/ main/Main stala "$TEMP_DIR"/compiler_"$FIRST".stala -out "$TEMP_DIR"/compiler_"$FIRST"
 create_executable_from_asm "$TEMP_DIR"/compiler_"$FIRST"
 
-#bootstrap_using_compiler_compile_to "R1" "V1"
-
-cp "$TEMP_DIR"/compiler_R1.asm "$TEMP_DIR"/bootstrap.asm
+cp "$TEMP_DIR"/compiler_R0.asm "$TEMP_DIR"/bootstrap.asm

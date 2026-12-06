@@ -1,3 +1,4 @@
+
 # memory
 
 func malloc bytes do
@@ -27,5 +28,3 @@ func setup_mem do
 
 	mem_start 0 !ptr
 end
-
-

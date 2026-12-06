@@ -1,3 +1,4 @@
+
 # x86 64 utility
 
 func UTIL_DO_NOT_CALL do
@@ -234,3 +235,4 @@ ret
 asm ";; end of utility functions"
 
 end
+
