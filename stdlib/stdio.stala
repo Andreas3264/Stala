@@ -1,13 +1,9 @@
 func fail do
-	"fail\n" eprintln
-	10000000 while dup 0 != do -- end
 	-1 exit
 end
 
 func error str do
-	10000000 while dup 0 != do -- end
 	str eprint
-	10000000 while dup 0 != do -- end
 end
 
 func print_hex num do

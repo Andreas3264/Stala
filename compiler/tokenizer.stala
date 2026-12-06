@@ -158,9 +158,7 @@ func tokenizer_next_char tokenizer char do
 			false let lexing_token
 			
 		else
-			"invalid character: " error
-			"?\n" dup char !8  error
-			reporter_report error fail
+			char "in source" error_report_invalid_character
 			
 		end
 		
@@ -180,9 +178,7 @@ func tokenizer_next_char tokenizer char do
 			false let lexing_token
 			
 		else
-			"invalid character in token: " error
-			"?\n" dup char !8  error
-			reporter_report error fail
+			char "in token" error_report_invalid_character
 				
 		end
 	
@@ -199,9 +195,7 @@ func tokenizer_next_char tokenizer char do
 			false let lexing_token
 		
 		else char EOF = elif
-			# end of file reached
-			"invalid EOF in string\n" error
-			reporter_report error fail
+			"in string" error_report_invalid_EOF
 		else
 			# continue string
 			token_string char strcatchr
@@ -217,9 +211,7 @@ func tokenizer_next_char tokenizer char do
 			status_tokenize_string let lexer_status
 		
 		else
-			"invalid character escaped character: " error
-			"?\n" dup char !8 error
-			reporter_report error fail
+			char "invalid escape character" error_report_invalid_character
 			
 		end
 	
@@ -238,7 +230,7 @@ func tokenizer_next_char tokenizer char do
 		end
 	
 	else
-		"unimplementad lexer status\n" error fail 
+		"lexer status" error_report_unreachable
 	end
 	
 	tokenizer lexer_status tokenizer_set_status

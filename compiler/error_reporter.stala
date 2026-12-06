@@ -36,6 +36,15 @@ func report_get_status do 3 reporter_get_index end
 func report_set_token token do 4 token reporter_set_index end
 func report_get_token do 4 reporter_get_index end
 
+func error_report_invalid_character char message do
+	"invalid character: '" error "?' " dup char !8 error message error "\n" error
+	reporter_report error fail
+end
+
+func error_report_invalid_EOF message do
+	"invalid EOF " error message error "\n" error
+	reporter_report error fail
+end
 
 func error_report_block_error message do
 	"invalid control flow: " error
@@ -44,7 +53,8 @@ func error_report_block_error message do
 end
 
 func error_report_failed_to_define_main do
-	"expected definition not defined: main\n" error fail
+	"expected definition not defined: main\n" error
+	reporter_report error fail
 end
 
 func error_report_undefined message do
@@ -53,7 +63,8 @@ func error_report_undefined message do
 end
 
 func error_report_unreachable message do
-	"unreachable: " error message error "\n" error fail
+	"unreachable: " error message error "\n" error
+	reporter_report error fail
 end
 
 func error_report_assert_not_end token do
@@ -71,6 +82,13 @@ end
 func error_report_missing_file file_name do
 	"unable to find file: " error
 	file_name error "\n" error
+	reporter_report error fail
+end
+
+func error_report_unexpected_token token do
+	"unexpected token\n" error
+	"type: " error token token_get_type error "\n" error
+	"text: " error token token_get_text error "\n" error
 	reporter_report error fail
 end
 

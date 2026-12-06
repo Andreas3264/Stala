@@ -57,9 +57,7 @@ func parser_parse_source token include_list program source do
 		else token_type token_type_include = elif
 			token include_list buffer parser_parse_include let token
 		else
-			"unexpected token in source: " error
-			token_text error "\n" error
-			reporter_report error fail
+			token error_report_unexpected_token
 		end
 	end
 end
@@ -232,12 +230,10 @@ func parser_parse_block token source function do
 		else token_type token_type_asm = elif
 			token parser_parse_asm let asm_string
 			token asm_string token_set_data
-		else token token_get_type token_type_string = elif
+		else token_type token_type_string = elif
 			function function_get_string_list token list_add
 		else
-			"unexpected token in function body: " error
-			token_string error "\n" error
-			reporter_report error fail
+			token error_report_unexpected_token
 		end
 
 		token token_get_next let token
